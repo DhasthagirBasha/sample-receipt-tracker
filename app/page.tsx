@@ -10,7 +10,7 @@ export default function Home() {
         </h1>
 
         <p className="mt-3 text-gray-600">
-          External Study Sample Collection
+          Cholera Sero survey Sample Collection
         </p>
 
         <Link

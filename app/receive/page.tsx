@@ -280,8 +280,8 @@ function clearPendingSamples() {
 // UI
 // =====================================================
 return (
-  <main className="min-h-screen bg-slate-100 p-8">
-    <div className="max-w-6xl mx-auto space-y-6">
+  <main className="min-h-screen bg-slate-100 px-3 py-4">
+    <div className="max-w-md mx-auto space-y-4 lg:max-w-5xl">
 
       {/* ===========================
           Status Message
