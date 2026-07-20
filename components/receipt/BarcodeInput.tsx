@@ -9,7 +9,6 @@ interface BarcodeInputProps {
   onBarcodeChange: (value: string) => void;
   onRemarksChange: (value: string) => void;
   onSave: () => void;
-  onScan: (barcode: string) => void;
 }
 
 export default function BarcodeInput({

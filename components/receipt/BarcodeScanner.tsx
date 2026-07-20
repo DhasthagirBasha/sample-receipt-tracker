@@ -1,6 +1,5 @@
 "use client";
 
-import { Html5QrcodeScanner } from "html5-qrcode";
 import { useEffect } from "react";
 
 interface Props {
@@ -9,28 +8,38 @@ interface Props {
 
 export default function BarcodeScanner({ onScan }: Props) {
   useEffect(() => {
-    const scanner = new Html5QrcodeScanner(
-      "reader",
-      {
-        fps: 10,
-        qrbox: {
-          width: 250,
-          height: 250,
-        },
-      },
-      false
-    );
+    let scanner: any;
 
-    scanner.render(
-      (decodedText) => {
-        onScan(decodedText);
-        scanner.clear();
-      },
-      () => {}
-    );
+    async function startScanner() {
+      const { Html5QrcodeScanner } = await import("html5-qrcode");
+
+      scanner = new Html5QrcodeScanner(
+        "reader",
+        {
+          fps: 10,
+          qrbox: {
+            width: 250,
+            height: 250,
+          },
+        },
+        false
+      );
+
+      scanner.render(
+        (decodedText: string) => {
+          onScan(decodedText);
+          scanner.clear();
+        },
+        () => {}
+      );
+    }
+
+    startScanner();
 
     return () => {
-      scanner.clear().catch(() => {});
+      if (scanner) {
+        scanner.clear().catch(() => {});
+      }
     };
   }, [onScan]);
 

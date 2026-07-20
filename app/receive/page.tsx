@@ -335,13 +335,13 @@ return (
           Barcode Scanner
       ============================ */}
 
-      <BarcodeInput
-        barcode={barcode}
-        remarks={remarks}
-        onBarcodeChange={setBarcode}
-        onRemarksChange={setRemarks}
-        onSave={handleSave}
-      />
+     <BarcodeInput
+     barcode={barcode}
+     remarks={remarks}
+     onBarcodeChange={setBarcode}
+     onRemarksChange={setRemarks}
+     onSave={handleSave}
+     />
 
       {/* ===========================
           Pending Samples
