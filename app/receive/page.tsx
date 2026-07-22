@@ -6,6 +6,7 @@ import ReceiptForm from "@/components/receipt/ReceiptForm";
 import StorageCard from "@/components/receipt/StorageCard";
 import BarcodeInput from "@/components/receipt/BarcodeInput";
 import PendingSamples from "@/components/receipt/PendingSamples";
+import { getStorageStatus } from "@/lib/storage-status";
 
 import { getNextBagId } from "@/lib/bag";
 import { saveToGoogleSheet } from "@/lib/google-sheet";
@@ -67,6 +68,23 @@ export default function ReceivePage() {
     "" | "success" | "warning" | "error"
   >("");
 
+useEffect(() => {
+  async function loadStorage() {
+    try {
+      const data = await getStorageStatus();
+
+      setCurrentBag(data.currentBag || "BAG-001");
+      setBagCount(Number(data.bagCount) || 0);
+      setTotalSamples(Number(data.totalSamples) || 0);
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  loadStorage();
+}, []);
+
   // Auto hide messages
   useEffect(() => {
 
@@ -80,6 +98,24 @@ export default function ReceivePage() {
     return () => clearTimeout(timer);
 
   }, [message]);
+
+  useEffect(() => {
+
+  async function loadStorage() {
+
+    const data = await getStorageStatus();
+
+   console.log("Storage Status API:", data);
+
+    setCurrentBag(data.currentBag || "BAG-001");
+    setBagCount(Number(data.bagCount) || 0);
+    setTotalSamples(Number(data.totalSamples) || 0);
+
+  }
+
+  loadStorage();
+
+}, []);
 
   // =====================================================
   // Add Sample To Pending List
@@ -148,7 +184,7 @@ export default function ReceivePage() {
       freezer,
       rack,
 
-      bagId: currentBag,
+      bagId: "",
 
       barcode,
       remarks,
@@ -171,80 +207,48 @@ export default function ReceivePage() {
   async function saveAllSamples() {
 
   if (pendingSamples.length === 0) {
-
     setMessage("No pending samples to save.");
     setMessageType("warning");
     return;
-
   }
 
-  let savedCount = 0;
+  let nextBag = currentBag;
+  let nextBagCount = bagCount;
+  let total = totalSamples;
 
   for (const sample of pendingSamples) {
+
+    // If current bag is full, move to next bag
+    if (nextBagCount >= 50) {
+      nextBag = getNextBagId(nextBag);
+      nextBagCount = 0;
+    }
+
+    sample.bagId = nextBag;
 
     const success = await saveToGoogleSheet(sample);
 
     if (!success) {
-
-      setMessage(`Failed to save barcode ${sample.barcode}`);
+      setMessage(`Failed to save ${sample.barcode}`);
       setMessageType("error");
       return;
-
     }
-
-    savedCount++;
-
-  }
-
-  // -------------------------------------
-  // Update Storage Bag Count
-  // -------------------------------------
-
-  let nextBag = currentBag;
-  let nextBagCount = bagCount;
-
-  for (let i = 0; i < savedCount; i++) {
 
     nextBagCount++;
-
-    if (nextBagCount > 50) {
-
-      nextBag = getNextBagId(nextBag);
-      nextBagCount = 1;
-
-    }
-
+    total++;
   }
 
+  // Update UI
   setCurrentBag(nextBag);
   setBagCount(nextBagCount);
-
-  // -------------------------------------
-  // Update Total Samples
-  // -------------------------------------
-
-  setTotalSamples(prev => prev + savedCount);
-
-  // -------------------------------------
-  // Clear Pending Samples
-  // -------------------------------------
+  setTotalSamples(total);
 
   setPendingSamples([]);
-
-  // -------------------------------------
-  // Clear Barcode Fields
-  // -------------------------------------
-
   setBarcode("");
   setRemarks("");
 
-  // -------------------------------------
-  // Success Message
-  // -------------------------------------
-
-  setMessage(`${savedCount} sample(s) saved successfully.`);
+  setMessage(`${pendingSamples.length} sample(s) saved successfully.`);
   setMessageType("success");
-
 }
 
 // =====================================================
